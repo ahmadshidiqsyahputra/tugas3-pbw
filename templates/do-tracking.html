@@ -1,0 +1,18 @@
+<div class="tracking-container">
+    <div class="search-bar">
+        <div class="search-group">
+            <i class="fas fa-search"></i>
+            <input type="text" v-model="searchQuery" placeholder="Cari berdasarkan Nomor DO atau NIM..." @keyup.enter="search" @keyup.esc="resetSearch">
+            <button class="btn btn-primary" @click="search">Cari</button>
+            <button class="btn btn-outline" @click="resetSearch">Reset</button>
+        </div>
+    </div>
+    <div class="tracking-list">
+        <div v-if="filteredDOs.length === 0" class="empty-state"><i class="fas fa-truck-moving"></i><p>Tidak ada delivery order ditemukan.</p></div>
+        <div v-for="doItem in filteredDOs" :key="doItem.doNumber" class="do-card">
+            <div class="do-header"><h3><i class="fas fa-file-invoice"></i> {{ doItem.doNumber }}</h3><span class="status-badge" :class="statusClass(doItem.status)">{{ doItem.status }}</span></div>
+            <div class="do-details"><p><strong>NIM:</strong> {{ doItem.nim }} | <strong>Nama:</strong> {{ doItem.nama }}</p><p><strong>Ekspedisi:</strong> {{ doItem.ekspedisi }} | <strong>Tanggal Kirim:</strong> {{ formatDate(doItem.tanggalKirim) }}</p><p><strong>Paket:</strong> {{ doItem.paket }} | <strong>Total:</strong> {{ doItem.total | currency }}</p></div>
+            <div class="do-progress"><h4>Riwayat Perjalanan</h4><ul><li v-for="step in doItem.perjalanan" :key="step.waktu"><i class="fas fa-clock"></i> {{ step.waktu }} - {{ step.keterangan }}</li></ul></div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,21 @@
+<div class="order-container">
+    <h2>Tambah Delivery Order Baru</h2>
+    <form @submit.prevent="submitOrder" @keydown.enter.prevent="submitOrder">
+        <div class="form-row">
+            <div class="form-group"><label>Nomor DO (Otomatis)</label><input type="text" v-model="newDO.doNumber" disabled class="readonly"></div>
+            <div class="form-group"><label>NIM *</label><input type="text" v-model="newDO.nim" required placeholder="123456789"></div>
+            <div class="form-group"><label>Nama *</label><input type="text" v-model="newDO.nama" required></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Ekspedisi *</label><select v-model="newDO.ekspedisi" required><option v-for="exp in pengirimanList" :value="exp.nama">{{ exp.nama }}</option></select></div>
+            <div class="form-group"><label>Paket *</label><select v-model="selectedPaket" required @change="updatePaketDetail"><option value="">Pilih Paket</option><option v-for="p in paketList" :value="p.kode">{{ p.kode }} - {{ p.nama }} (Rp{{ p.harga | currency }})</option></select></div>
+            <div class="form-group"><label>Tanggal Kirim *</label><input type="date" v-model="newDO.tanggalKirim" required></div>
+        </div>
+        <div class="paket-detail" v-if="selectedPaketObj"><h4>Isi Paket:</h4><ul><li v-for="kode in selectedPaketObj.isi" :key="kode"><strong>{{ kode }}</strong> - {{ getJudulByKode(kode) }}</li></ul></div>
+        <div class="form-group"><label>Total Harga</label><input type="text" :value="newDO.total | currency" disabled class="readonly"></div>
+        <div class="form-group"><label>Status Awal Perjalanan</label><input type="text" v-model="newDO.initialNote" placeholder="Contoh: Pesanan diterima di loket"></div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary" :disabled="!isFormValid"><i class="fas fa-save"></i> Simpan DO</button><button type="button" class="btn btn-secondary" @click="resetForm">Reset</button></div>
+    </form>
+    <div v-if="successMessage" class="alert success">{{ successMessage }}</div>
+    <div v-if="errorMessage" class="alert error">{{ errorMessage }}</div>
+</div>

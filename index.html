@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>SITTA - Pemesanan Bahan Ajar UT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+</head>
+<body>
+    <div id="app">
+        <header class="myut-header">
+            <div class="logo-area">
+                <img src="assets/img/logo-ut.png" alt="Logo UT" class="logo-ut">
+                <h1>SITTA <span>Bahan Ajar UT</span></h1>
+            </div>
+            <div class="user-greeting">
+                <i class="fas fa-user-graduate"></i>
+                <span>Halo, Mahasiswa</span>
+            </div>
+        </header>
+
+        <div class="tab-nav">
+            <button :class="['tab-btn', { active: currentTab === 'stock' }]" @click="currentTab = 'stock'">
+                <i class="fas fa-boxes"></i> Stok Bahan Ajar
+            </button>
+            <button :class="['tab-btn', { active: currentTab === 'tracking' }]" @click="currentTab = 'tracking'">
+                <i class="fas fa-truck"></i> Tracking DO
+            </button>
+            <button :class="['tab-btn', { active: currentTab === 'order' }]" @click="currentTab = 'order'">
+                <i class="fas fa-cart-plus"></i> Tambah DO Baru
+            </button>
+        </div>
+
+        <div class="tab-content">
+            <ba-stock-table v-if="currentTab === 'stock'"></ba-stock-table>
+            <do-tracking v-if="currentTab === 'tracking'"></do-tracking>
+            <order-form v-if="currentTab === 'order'"></order-form>
+        </div>
+
+        <footer class="myut-footer">
+            <p>&copy; 2025 Universitas Terbuka - SITTA | Tugas Praktik 3 Vue.js</p>
+        </footer>
+    </div>
+
+    <script>
+        // Fetch semua template dari folder templates
+        Promise.all([
+            fetch('/templates/status-badge.html').then(r => r.text()),
+            fetch('/templates/app-modal.html').then(r => r.text()),
+            fetch('/templates/stock-table.html').then(r => r.text()),
+            fetch('/templates/do-tracking.html').then(r => r.text()),
+            fetch('/templates/order-form.html').then(r => r.text())
+        ]).then(([tplStatus, tplModal, tplStock, tplTracking, tplOrder]) => {
+            
+            // Simpan template ke variable global sementara
+            window.__TEMPLATES = {
+                statusBadge: tplStatus,
+                appModal: tplModal,
+                stockTable: tplStock,
+                doTracking: tplTracking,
+                orderForm: tplOrder
+            };
+            
+            // Load semua file komponen yang ada di window 
+            const scripts = [
+                '/js/services/api.js',
+                '/js/components/status-badge.js',
+                '/js/components/app-modal.js',
+                '/js/components/stock-table.js',
+                '/js/components/do-tracking.js',
+                '/js/components/order-form.js',
+                '/js/app.js'
+            ];
+            
+            let loadedCount = 0;
+            scripts.forEach(src => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = () => {
+                    loadedCount++;
+                    if (loadedCount === scripts.length) {
+                        // Bersihkan variable global setelah semua selesai
+                        delete window.__TEMPLATES;
+                    }
+                };
+                script.onerror = (err) => console.error(`Gagal load ${src}:`, err);
+                document.body.appendChild(script);
+            });
+        }).catch(err => console.error('Gagal memuat template:', err));
+    </script>
+</body>
+</html>

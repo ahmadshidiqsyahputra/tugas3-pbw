@@ -1,0 +1,82 @@
+<div class="stock-container">
+    <div class="toolbar">
+        <div class="filter-group">
+            <div class="filter-item">
+                <label>UT Daerah:</label>
+                <select v-model="filters.upbjj">
+                    <option value="">Semua</option>
+                    <option v-for="up in upbjjList" :value="up">{{ up }}</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label>Kategori:</label>
+                <select v-model="filters.kategori" :disabled="!filters.upbjj && !independentKategori">
+                    <option value="">Semua</option>
+                    <option v-for="kat in kategoriList" :value="kat">{{ kat }}</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label>Status Stok:</label>
+                <select v-model="filters.stockStatus">
+                    <option value="">Semua</option>
+                    <option value="menipis">Menipis (qty < safety)</option>
+                    <option value="kosong">Kosong (qty = 0)</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label>Urutkan:</label>
+                <select v-model="sortBy">
+                    <option value="judul">Judul (A-Z)</option>
+                    <option value="qty">Stok (Rendah ke Tinggi)</option>
+                    <option value="harga">Harga (Termurah)</option>
+                </select>
+            </div>
+            <button class="btn btn-outline" @click="resetFilters"><i class="fas fa-undo-alt"></i> Reset</button>
+        </div>
+        <button class="btn btn-primary" @click="openAddModal"><i class="fas fa-plus"></i> Tambah Bahan Ajar</button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="stock-table">
+            <thead>
+                <tr><th>Kode / Judul</th><th>Kategori</th><th>UT Daerah</th><th>Lokasi Rak</th><th>Harga</th><th>Stok (qty)</th><th>Stok Safety</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+                <tr v-for="item in filteredSortedStocks" :key="item.kode">
+                    <td><strong>{{ item.kode }}</strong><br><small>{{ item.judul }}</small></td>
+                    <td>{{ item.kategori }}</td><td>{{ item.upbjj }}</td><td>{{ item.lokasiRak }}</td>
+                    <td class="price">{{ item.harga | currency }}</td>
+                    <td>{{ item.qty }} buah</td><td>{{ item.safety }} buah</td>
+                    <td @mouseenter="showTooltip(item, $event)" @mouseleave="hideTooltip">
+                        <status-badge :qty="item.qty" :safety="item.safety"></status-badge>
+                    </td>
+                    <td class="actions">
+                        <button class="icon-btn" @click="openEditModal(item)"><i class="fas fa-edit"></i></button>
+                        <button class="icon-btn danger" @click="confirmDelete(item)"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                </tr>
+                <tr v-if="filteredSortedStocks.length === 0"><td colspan="9" class="text-center">Tidak ada data stok.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div v-if="tooltipVisible" class="custom-tooltip" :style="{top: tooltipY+'px', left: tooltipX+'px'}" v-html="tooltipContent"></div>
+
+    <app-modal v-model="modalVisible" :title="modalTitle" @confirm="saveStock">
+        <form @submit.prevent="saveStock">
+            <div class="form-group"><label>Kode *</label><input type="text" v-model="form.kode" required></div>
+            <div class="form-group"><label>Judul *</label><input type="text" v-model="form.judul" required></div>
+            <div class="form-group"><label>Kategori *</label><select v-model="form.kategori" required><option v-for="kat in kategoriList" :value="kat">{{ kat }}</option></select></div>
+            <div class="form-group"><label>UT Daerah *</label><select v-model="form.upbjj" required><option v-for="up in upbjjList" :value="up">{{ up }}</option></select></div>
+            <div class="form-group"><label>Lokasi Rak</label><input type="text" v-model="form.lokasiRak"></div>
+            <div class="form-group"><label>Harga *</label><input type="number" v-model.number="form.harga" required min="0"></div>
+            <div class="form-group"><label>Stok *</label><input type="number" v-model.number="form.qty" required min="0"></div>
+            <div class="form-group"><label>Stok Safety *</label><input type="number" v-model.number="form.safety" required min="0"></div>
+            <div class="form-group"><label>Catatan HTML</label><textarea v-model="form.catatanHTML" rows="2"></textarea></div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" @click="closeModal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </app-modal>
+</div>
